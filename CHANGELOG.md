@@ -1,7 +1,9 @@
 ## Unreleased
 
-* Request and verify a Vorwerk email code in the plugin settings to set or replace the Kobold token. Manual token entry remains available.
-* Updated the manual sign-in examples to use the current MyKobold client ID.
+## 2.1.0 (2026-12-15)
+
+* Sign in to Vorwerk directly in the Homebridge plugin settings. Request a six-digit email code and verify it to fill in **Kobold Token**, or paste an existing ID token.
+* Updated the manual sign-in examples to use the current MyKobold client ID. If you see `401 Bad credentials`, sign in again in the plugin, save and restart Homebridge. Upgrading alone leaves the saved token unchanged.
 
 ## 2.0.0 (2026-08-08)
 

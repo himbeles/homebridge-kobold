@@ -48,110 +48,89 @@ The interaction with the Server is handled by the underlying [node-kobold-contro
 
 ## Installation
 
-1. Install homebridge using: `npm install -g homebridge`
-2. Install this plugin using: `npm install -g homebridge-kobold`
-3. Open the plugin settings in Homebridge UI to [paste an existing token or get one by email](#configuration).
-
-## Development
-
-The development workflow follows the [Homebridge plugin template](https://github.com/homebridge/homebridge-plugin-template). It uses the globally installed Homebridge and Config UI at runtime while keeping Homebridge as a local development dependency for TypeScript API definitions.
-
-Install and activate Node.js 24 with nvm, then install or update the global tools and this repository's dependencies:
-
-```bash
-nvm install 24
-nvm use
-npm install -g homebridge@latest homebridge-config-ui-x@latest
-npm ci
-```
-
-The plugin and its development workflow support Node.js 24 only. The repository's `.nvmrc` makes `nvm use` select the correct runtime.
-
-Create a private local Homebridge configuration before the first run:
-
-```bash
-mkdir -p test/hbConfig
-cp config.dev.example.json test/hbConfig/config.json
-```
-
-Replace `YOUR_KOBOLD_TOKEN` in `test/hbConfig/config.json`. The entire `test` directory is ignored because Homebridge writes credentials and pairing state there; never commit it.
-
-Start the watch environment:
-
-```bash
-npm run watch
-```
-
-This builds the plugin, links it into the active global Node.js installation, watches `src` for TypeScript changes, and restarts the isolated Homebridge test server after each build. Its configuration and state live under `test/hbConfig`, and the local web interface is available at [http://localhost:8581](http://localhost:8581).
-
-Stop any other Homebridge development instance first if it uses the same ports. Press `Ctrl+C` to stop the watcher and its Homebridge/UI child processes.
+1. Install Homebridge and [Homebridge UI](https://github.com/homebridge/homebridge-config-ui-x) if you haven't already.
+2. In **Plugins**, search for `homebridge-kobold` and click **Install**, or run `npm install -g homebridge-kobold`.
+3. [Sign in to Vorwerk in the plugin settings](#sign-in-to-vorwerk) or paste an existing ID token.
 
 ## Configuration
 
-### Homebridge UI
+### Sign in to Vorwerk
 
 1. In Homebridge UI, open **Plugins → Homebridge Kobold Plugin**. Choose **Set Up** or **Plugin Actions → Plugin Config**. If you have multiple Kobold platforms, select the one you want to configure.
-2. If you already have an ID token, paste it into **Kobold Token** and skip to step 4. No email or code is required.
-3. If you need a token, expand **Get a token by email (optional)**, enter your Vorwerk account email and click **Send code**. Enter the six-digit code from the latest email, including any leading zeros. Click **Verify code** to fill in **Kobold Token**.
+2. Expand **Get a token by email (optional)**, enter your Vorwerk account email and click **Send code**.
+3. Enter the six-digit code from the latest email, including any leading zeros. Click **Verify code**. The plugin fills in **Kobold Token** for you.
 4. Click **Save** and restart Homebridge or the affected child bridge.
 
-Use the same steps to replace a rejected token. A failed sign-in leaves your existing token unchanged. Closing the settings without saving discards changes.
+**Already have an ID token?** Paste it into **Kobold Token** and follow step 4. You can leave the email section closed.
 
-Your Homebridge instance sends the email and code directly to Vorwerk's Auth0 service. The plugin stores only the ID token in `config.json`. Use a trusted connection to Homebridge UI and keep the configuration and its backups private.
+If you see `401 Bad credentials`, repeat the steps above to replace your token. Tokens issued with the [retired Auth0 client](https://github.com/himbeles/homebridge-kobold/issues/12) can fail even when the email code works. Updating the plugin alone will not replace your saved token.
+
+A failed sign-in leaves your existing token unchanged. Closing the settings without saving discards changes. Homebridge sends the email and code directly to Vorwerk's Auth0 service. Only the ID token is saved in `config.json`. Keep that file and its backups private.
 
 ### Manual configuration
 
-You can still paste an ID token into **Kobold Token** or set `token` in your configuration file.
+If you manage `config.json` yourself, set `token` to your Vorwerk ID token in the Kobold platform entry.
 
 ```json
-"platforms": [
-  {
-    "platform": "KoboldVacuumRobot",
-    "token": "YourToken",
-    "language": "de"
-  }
-]
+{
+  "platforms": [
+    {
+      "platform": "KoboldVacuumRobot",
+      "token": "YourToken",
+      "language": "de"
+    }
+  ]
+}
 ```
 
-You can get a token using the GUI tool [Kobold Token Getter](https://github.com/himbeles/kobold-token-get) or using the following two curl commands:
+Set `language` to `de` for German, `en` for English, or `fr` for French.
+
+#### Get a token without Homebridge UI
+
+If you use Homebridge UI, [sign in directly in the plugin](#sign-in-to-vorwerk). Otherwise, run both commands below in the same Bash session. Keep the code and tokens private.
+
+First, request a code using your MyKobold account email.
 
 ```bash
-# This will trigger the email sending
+CLIENT_ID="FPSBig7ePFvAE6q99cEDROM8gYUTygkD"
+read -r -p "MyKobold email: " EMAIL
 curl -X "POST" "https://mykobold.eu.auth0.com/passwordless/start" \
      -H 'Content-Type: application/json' \
-     -d '{
+     --data-binary @- <<EOF
+{
   "send": "code",
-  "email": "ENTER_YOUR_EMAIL_HERE",
-  "client_id": "FPSBig7ePFvAE6q99cEDROM8gYUTygkD",
+  "email": "$EMAIL",
+  "client_id": "$CLIENT_ID",
   "connection": "email"
-}'
+}
+EOF
 ```
-==== wait for the email to be received ====
+
+Then enter the code from the email, including any leading zeros.
 
 ```bash
-# this will generate a token using the numbers you received via email
-# replace the value of otp 123456 with the value you received from the email
+read -r -p "Email code: " OTP
 curl -X "POST" "https://mykobold.eu.auth0.com/oauth/token" \
      -H 'Content-Type: application/json' \
-     -d '{
+     --data-binary @- <<EOF
+{
   "prompt": "login",
   "grant_type": "http://auth0.com/oauth/grant-type/passwordless/otp",
   "scope": "openid email profile read:current_user",
   "locale": "en",
-  "otp": "123456",
+  "otp": "$OTP",
   "source": "vorwerk_auth0",
   "platform": "ios",
   "audience": "https://mykobold.eu.auth0.com/userinfo",
-  "username": "ENTER_YOUR_EMAIL_HERE",
-  "client_id": "FPSBig7ePFvAE6q99cEDROM8gYUTygkD",
+  "username": "$EMAIL",
+  "client_id": "$CLIENT_ID",
   "realm": "email",
   "country_code": "DE"
-}'
+}
+EOF
 ```
 
-From the output, you want to copy the `id_token` value.
-
-The `language` can be `de` for German, `en` for English, or `fr` for French.
+Copy the `id_token` value into the Kobold platform's `token` setting. Save the configuration and restart Homebridge.
 
 ## Matter migration
 
@@ -211,3 +190,37 @@ List of plugin features that you don't want to use in HomeKit (e.g. `dock`, `doc
 ## Tested robots
 
 - Vorwerk Kobold VR300
+
+## Development
+
+The development workflow follows the [Homebridge plugin template](https://github.com/homebridge/homebridge-plugin-template). It uses the globally installed Homebridge and Config UI at runtime while keeping Homebridge as a local development dependency for TypeScript API definitions.
+
+Install and activate Node.js 24 with nvm, then install or update the global tools and this repository's dependencies:
+
+```bash
+nvm install 24
+nvm use
+npm install -g homebridge@latest homebridge-config-ui-x@latest
+npm ci
+```
+
+The plugin and its development workflow support Node.js 24 only. The repository's `.nvmrc` makes `nvm use` select the correct runtime.
+
+Create a private local Homebridge configuration before the first run:
+
+```bash
+mkdir -p test/hbConfig
+cp config.dev.example.json test/hbConfig/config.json
+```
+
+Replace `YOUR_KOBOLD_TOKEN` in `test/hbConfig/config.json`. The entire `test` directory is ignored because Homebridge writes credentials and pairing state there; never commit it.
+
+Start the watch environment:
+
+```bash
+npm run watch
+```
+
+This builds the plugin, links it into the active global Node.js installation, watches `src` for TypeScript changes, and restarts the isolated Homebridge test server after each build. Its configuration and state live under `test/hbConfig`, and the local web interface is available at [http://localhost:8581](http://localhost:8581).
+
+Stop any other Homebridge development instance first if it uses the same ports. Press `Ctrl+C` to stop the watcher and its Homebridge/UI child processes.
