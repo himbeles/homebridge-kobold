@@ -225,13 +225,24 @@ describe('Kobold Matter accessory', () => {
     expect(harness.log.error).toHaveBeenCalledWith(expect.stringContaining('start whole-home cleaning'));
   });
 
+  it('plays the locate sound when Identify starts and stays silent when it stops', async () => {
+    const harness = createHarness();
+    const identify = harness.handler.accessory.handlers?.identify?.identify;
+
+    await identify?.({ identifyTime: 10 });
+    expect(harness.findMe).toHaveBeenCalledOnce();
+
+    await identify?.({ identifyTime: 0 });
+    expect(harness.findMe).toHaveBeenCalledOnce();
+  });
+
   it('times out callback commands and reports their context', async () => {
     vi.useFakeTimers();
     try {
       const harness = createHarness();
       harness.findMe.mockImplementationOnce(() => undefined);
 
-      const command = harness.handler.accessory.handlers?.identify?.identify?.();
+      const command = harness.handler.accessory.handlers?.identify?.identify?.({ identifyTime: 10 });
       const rejection = expect(command).rejects.toThrow('timed out after 30 seconds');
       await vi.advanceTimersByTimeAsync(30_000);
       await rejection;

@@ -1,5 +1,9 @@
 ## Unreleased
 
+## 2.1.1 (2026-12-15)
+
+* Stopping Matter Identify no longer plays the robot's locate sound a second time ([#13](https://github.com/himbeles/homebridge-kobold/issues/13)).
+
 ## 2.1.0 (2026-12-15)
 
 * Sign in to Vorwerk directly in the Homebridge plugin settings. Request a six-digit email code and verify it to fill in **Kobold Token**, or paste an existing ID token.

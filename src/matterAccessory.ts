@@ -299,7 +299,11 @@ export class KoboldMatterVacuumAccessory {
   private buildHandlers(): NonNullable<MatterAccessory['handlers']> {
     return {
       identify: {
-        identify: async () => {
+        identify: async request => {
+          if (request?.identifyTime === 0) {
+            return;
+          }
+
           await this.runCommand('identify', callback => this.robot.findMe(callback));
         },
       },
