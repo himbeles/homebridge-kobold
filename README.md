@@ -50,7 +50,7 @@ The interaction with the Server is handled by the underlying [node-kobold-contro
 
 1. Install homebridge using: `npm install -g homebridge`
 2. Install this plugin using: `npm install -g homebridge-kobold`
-3. Update your configuration file. See the sample below.
+3. Open the plugin settings in Homebridge UI and [sign in to Vorwerk](#configuration).
 
 ## Development
 
@@ -88,9 +88,20 @@ Stop any other Homebridge development instance first if it uses the same ports. 
 
 ## Configuration
 
-Add the following information to your config file. Adapt the value for `token`.
+### Sign in with Homebridge UI
 
-### Simple
+1. In Homebridge UI, open **Plugins → Homebridge Kobold Plugin**. Choose **Set Up** or **Plugin Actions → Plugin Config**. If you have multiple Kobold platforms, select the one you want to configure.
+2. Expand **Sign in to Vorwerk**, enter your Vorwerk account email and click **Send code**.
+3. Enter the six-digit code from the latest email, including any leading zeros. Click **Verify code** to fill in **Kobold Token**.
+4. Click **Save** and restart Homebridge or the affected child bridge.
+
+Use the same steps to replace a rejected token. A failed sign-in leaves your existing token unchanged. Closing the settings without saving discards changes.
+
+Your Homebridge instance sends the email and code directly to Vorwerk's Auth0 service. The plugin stores only the ID token in `config.json`. Use a trusted connection to Homebridge UI and keep the configuration and its backups private.
+
+### Manual configuration
+
+You can still paste an ID token into **Kobold Token** or set `token` in your configuration file.
 
 ```json
 "platforms": [
@@ -111,7 +122,7 @@ curl -X "POST" "https://mykobold.eu.auth0.com/passwordless/start" \
      -d '{
   "send": "code",
   "email": "ENTER_YOUR_EMAIL_HERE",
-  "client_id": "KY4YbVAvtgB7lp8vIbWQ7zLk3hssZlhR",
+  "client_id": "FPSBig7ePFvAE6q99cEDROM8gYUTygkD",
   "connection": "email"
 }'
 ```
@@ -132,7 +143,7 @@ curl -X "POST" "https://mykobold.eu.auth0.com/oauth/token" \
   "platform": "ios",
   "audience": "https://mykobold.eu.auth0.com/userinfo",
   "username": "ENTER_YOUR_EMAIL_HERE",
-  "client_id": "KY4YbVAvtgB7lp8vIbWQ7zLk3hssZlhR",
+  "client_id": "FPSBig7ePFvAE6q99cEDROM8gYUTygkD",
   "realm": "email",
   "country_code": "DE"
 }'

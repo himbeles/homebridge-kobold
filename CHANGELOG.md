@@ -1,5 +1,8 @@
 ## Unreleased
 
+* Request and verify a Vorwerk email code in the plugin settings to set or replace the Kobold token. Manual token entry remains available.
+* Updated the manual sign-in examples to use the current MyKobold client ID.
+
 ## 2.0.0 (2026-08-08)
 
 This release summarizes all changes since 1.1.2.

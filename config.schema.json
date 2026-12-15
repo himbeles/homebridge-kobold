@@ -1,6 +1,7 @@
 {
   "pluginAlias": "KoboldVacuumRobot",
   "pluginType": "platform",
+  "customUi": true,
   "headerDisplay": "Homebridge bridge settings control whether Kobold accessories are exposed through HAP, Matter, or both. The plugin automatically adds Matter accessories when Matter external-accessory support is enabled for this bridge. [Documentation](https://github.com/himbeles/homebridge-kobold#readme)",
   "strictValidation": false,
   "schema": {
@@ -18,7 +19,7 @@
       "token": {
         "title": "Kobold Token",
         "type": "string",
-        "description": "Your Kobold authentication token. See the documentation for token setup instructions."
+        "description": "Sign in above to fill this field, or paste your Kobold ID token here."
       },
       "language": {
         "title": "HomeKit Language",
@@ -83,7 +84,10 @@
       "description": "Connection details used to discover your Kobold robots.",
       "items": [
         "name",
-        "token"
+        {
+          "key": "token",
+          "type": "password"
+        }
       ]
     },
     {

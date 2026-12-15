@@ -30,6 +30,7 @@
   "main": "dist/index.js",
   "files": [
     "dist",
+    "homebridge-ui",
     "config.schema.json",
     "README.md",
     "CHANGELOG.md",
@@ -47,6 +48,7 @@
     "watch": "npm run build && npm link && nodemon"
   },
   "dependencies": {
+    "@homebridge/plugin-ui-utils": "^2.3.1",
     "colors": "^1.4.0",
     "debug": "^4.4.3",
     "node-kobold-control": ">=0.6.0",
