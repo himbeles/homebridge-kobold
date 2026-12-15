@@ -57,7 +57,7 @@ async function setup() {
     platform.selectedIndex = selected;
     element('remove').hidden = configs.length === 1;
     element('confirm-remove').hidden = true;
-    element('sign-in').open = !config.token;
+    element('sign-in').open = false;
     email.value = '';
     showCodeStep(false);
     showMessage('');
@@ -67,7 +67,7 @@ async function setup() {
       // The form omits empty fields and may omit settings managed elsewhere, e.g. _bridge.
       for (const key of Object.keys(schema.schema.properties)) {
         if (key !== '_bridge') {
-          config[key] = fields[key];
+          config[key] = key === 'token' ? fields.token?.trim() : fields[key];
         }
       }
       platform.options[selected].text = `${selected + 1}. ${config.name || 'Kobold'}`;

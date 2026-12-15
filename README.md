@@ -50,7 +50,7 @@ The interaction with the Server is handled by the underlying [node-kobold-contro
 
 1. Install homebridge using: `npm install -g homebridge`
 2. Install this plugin using: `npm install -g homebridge-kobold`
-3. Open the plugin settings in Homebridge UI and [sign in to Vorwerk](#configuration).
+3. Open the plugin settings in Homebridge UI to [paste an existing token or get one by email](#configuration).
 
 ## Development
 
@@ -88,11 +88,11 @@ Stop any other Homebridge development instance first if it uses the same ports. 
 
 ## Configuration
 
-### Sign in with Homebridge UI
+### Homebridge UI
 
 1. In Homebridge UI, open **Plugins → Homebridge Kobold Plugin**. Choose **Set Up** or **Plugin Actions → Plugin Config**. If you have multiple Kobold platforms, select the one you want to configure.
-2. Expand **Sign in to Vorwerk**, enter your Vorwerk account email and click **Send code**.
-3. Enter the six-digit code from the latest email, including any leading zeros. Click **Verify code** to fill in **Kobold Token**.
+2. If you already have an ID token, paste it into **Kobold Token** and skip to step 4. No email or code is required.
+3. If you need a token, expand **Get a token by email (optional)**, enter your Vorwerk account email and click **Send code**. Enter the six-digit code from the latest email, including any leading zeros. Click **Verify code** to fill in **Kobold Token**.
 4. Click **Save** and restart Homebridge or the affected child bridge.
 
 Use the same steps to replace a rejected token. A failed sign-in leaves your existing token unchanged. Closing the settings without saving discards changes.

@@ -19,7 +19,7 @@
       "token": {
         "title": "Kobold Token",
         "type": "string",
-        "description": "Sign in above to fill this field, or paste your Kobold ID token here."
+        "description": "Paste your existing Vorwerk ID token here. No email or verification code is required."
       },
       "language": {
         "title": "HomeKit Language",
@@ -83,11 +83,11 @@
       "title": "Kobold Account",
       "description": "Connection details used to discover your Kobold robots.",
       "items": [
-        "name",
         {
           "key": "token",
           "type": "password"
-        }
+        },
+        "name"
       ]
     },
     {
